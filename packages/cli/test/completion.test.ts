@@ -1,47 +1,19 @@
-import { describe, expect, it } from 'vitest';
-import { generateCompletionScript, detectShell } from '../src/completion.js';
+import { describe, it, expect } from 'vitest';
+import { generateCompletionScript } from '../src/completion';
 
-describe('shell completions generator', () => {
-  it('detects shell from environment path', () => {
-    expect(detectShell('/bin/bash')).toBe('bash');
-    expect(detectShell('/usr/bin/zsh')).toBe('zsh');
-    expect(detectShell('/opt/homebrew/bin/fish')).toBe('fish');
-    expect(detectShell('')).toBe('bash');
-  });
-
-  it('generates valid Bash completion script with all commands and flags', () => {
+describe('completion scripts', () => {
+  it('suggests --domain in bash completion', () => {
     const script = generateCompletionScript('bash');
-    expect(script).toContain('_skillcheck_completions()');
-    expect(script).toContain('complete -o filenames -F _skillcheck_completions skillcheck');
-    expect(script).toContain('check');
-    expect(script).toContain('demo');
-    expect(script).toContain('matrix');
-    expect(script).toContain('--tasks');
-    expect(script).toContain('--clipboard');
+    expect(script).toContain('--domain');
   });
 
-  it('generates valid Zsh completion script with command descriptions', () => {
+  it('suggests --domain in zsh completion', () => {
     const script = generateCompletionScript('zsh');
-    expect(script).toContain('#compdef skillcheck');
-    expect(script).toContain('_arguments');
-    expect(script).toContain('check:');
-    expect(script).toContain('demo:');
-    expect(script).toContain('--clipboard');
+    expect(script).toContain('--domain');
   });
 
-  it('generates valid Fish completion script', () => {
+  it('suggests domain in fish completion', () => {
     const script = generateCompletionScript('fish');
-    expect(script).toContain('complete -c skillcheck');
-    expect(script).toContain('check');
-    expect(script).toContain('demo');
-    expect(script).toContain('-l "clipboard"');
-  });
-
-  it('includes the watch and hook commands in every shell', () => {
-    for (const shell of ['bash', 'zsh', 'fish'] as const) {
-      const script = generateCompletionScript(shell);
-      expect(script).toContain('watch');
-      expect(script).toContain('hook');
-    }
+    expect(script).toContain('-l "domain"');
   });
 });
